@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Maintenance Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2236;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #4b5e75;
+    --glow: 0 0 40px rgba(59,130,246,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image: radial-gradient(ellipse at 20% 20%, rgba(59,130,246,0.05) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 80%, rgba(6,182,212,0.04) 0%, transparent 60%);
+  }
+  h1,h2,h3,h4 { font-family:'Syne',sans-serif; }
+
+  /* ─── SCREENS ─── */
+  .screen { display:none; min-height:100vh; }
+  .screen.active { display:flex; }
+
+  /* ─── LOGIN SCREEN ─── */
+  #loginScreen {
+    align-items:center; justify-content:center; flex-direction:column;
+    padding:20px;
+  }
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 48px 40px;
+    width: 100%; max-width: 420px;
+    box-shadow: var(--glow);
+    animation: fadeUp 0.5s ease;
+  }
+  .logo-area { text-align:center; margin-bottom:36px; }
+  .logo-icon {
+    width:64px; height:64px; border-radius:16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:28px; margin-bottom:16px;
+    box-shadow: 0 8px 24px rgba(59,130,246,0.35);
+  }
+  .logo-area h1 { font-size:22px; color:var(--text); }
+  .logo-area p { font-size:13px; color:var(--text2); margin-top:4px; }
+  .tab-switch {
+    display:flex; background:var(--surface2); border-radius:12px; padding:4px;
+    margin-bottom:28px; border:1px solid var(--border);
+  }
+  .tab-switch button {
+    flex:1; padding:10px; border:none; border-radius:9px; cursor:pointer;
+    font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500;
+    transition:all 0.2s;
+    background:transparent; color:var(--text2);
+  }
+  .tab-switch button.active {
+    background: var(--accent); color:#fff;
+    box-shadow: 0 4px 12px rgba(59,130,246,0.4);
+  }
+  .form-group { margin-bottom:20px; }
+  .form-group label { display:block; font-size:12px; color:var(--text2); margin-bottom:8px; font-weight:500; letter-spacing:0.5px; text-transform:uppercase; }
+  .form-group input, .form-group select, .form-group textarea {
+    width:100%; padding:12px 16px; background:var(--surface2);
+    border:1px solid var(--border); border-radius:10px;
+    color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px;
+    outline:none; transition:border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color:var(--accent); box-shadow:0 0 0 3px rgba(59,130,246,0.15);
+  }
+  .form-group select option { background:var(--surface2); }
+  .btn {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 24px; border-radius:10px; border:none; cursor:pointer;
+    font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500;
+    transition:all 0.2s; text-decoration:none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color:#fff; width:100%; justify-content:center; font-size:15px; padding:14px;
+    box-shadow: 0 4px 16px rgba(59,130,246,0.35);
+  }
+  .btn-primary:hover { transform:translateY(-1px); box-shadow:0 8px 24px rgba(59,130,246,0.45); }
+  .btn-sm { padding:8px 16px; font-size:13px; }
+  .btn-success { background:var(--success); color:#fff; }
+  .btn-danger { background:var(--danger); color:#fff; }
+  .btn-outline { background:transparent; border:1px solid var(--border); color:var(--text2); }
+  .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
+  .error-msg { background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:8px; padding:10px 14px; font-size:13px; color:#fca5a5; margin-bottom:16px; display:none; }
+  .success-msg { background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:8px; padding:10px 14px; font-size:13px; color:#6ee7b7; margin-bottom:16px; display:none; }
+
+  /* ─── APP LAYOUT ─── */
+  #appScreen { flex-direction:column; }
+  .topbar {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 24px; height:64px;
+    background:var(--surface); border-bottom:1px solid var(--border);
+    position:sticky; top:0; z-index:100;
+  }
+  .topbar-brand { display:flex; align-items:center; gap:12px; }
+  .topbar-brand .icon { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .topbar-brand h2 { font-size:16px; font-weight:700; }
+  .topbar-right { display:flex; align-items:center; gap:12px; }
+  .user-badge { display:flex; align-items:center; gap:8px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:6px 12px; font-size:13px; }
+  .user-badge .avatar { width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; }
+  .role-pill { font-size:10px; padding:2px 8px; border-radius:20px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+  .role-admin { background:rgba(245,158,11,0.15); color:var(--warn); border:1px solid rgba(245,158,11,0.3); }
+  .role-user { background:rgba(59,130,246,0.15); color:var(--accent); border:1px solid rgba(59,130,246,0.3); }
+
+  .app-body { display:flex; flex:1; }
+  .sidebar {
+    width:220px; background:var(--surface); border-right:1px solid var(--border);
+    padding:20px 12px; flex-shrink:0;
+    min-height: calc(100vh - 64px);
+  }
+  .nav-item {
+    display:flex; align-items:center; gap:10px; padding:10px 14px;
+    border-radius:10px; cursor:pointer; transition:all 0.2s;
+    font-size:14px; color:var(--text2); margin-bottom:4px;
+    border:1px solid transparent;
+  }
+  .nav-item:hover { background:var(--surface2); color:var(--text); }
+  .nav-item.active { background:rgba(59,130,246,0.12); color:var(--accent); border-color:rgba(59,130,246,0.2); }
+  .nav-item span.icon { font-size:18px; }
+  .nav-section { font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--text3); padding:16px 14px 8px; font-weight:600; }
+
+  .main-content { flex:1; padding:28px; overflow-y:auto; }
+  .page { display:none; animation:fadeUp 0.3s ease; }
+  .page.active { display:block; }
+
+  .page-header { margin-bottom:28px; }
+  .page-header h2 { font-size:24px; font-weight:800; }
+  .page-header p { color:var(--text2); font-size:14px; margin-top:4px; }
+
+  /* ─── CARDS / STATS ─── */
+  .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:28px; }
+  .stat-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px;
+    transition:transform 0.2s, box-shadow 0.2s;
+  }
+  .stat-card:hover { transform:translateY(-2px); box-shadow:var(--glow); }
+  .stat-card .label { font-size:12px; color:var(--text2); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; }
+  .stat-card .value { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; }
+  .stat-card .sub { font-size:12px; color:var(--text2); margin-top:4px; }
+  .stat-card.accent .value { color:var(--accent); }
+  .stat-card.success .value { color:var(--success); }
+  .stat-card.warn .value { color:var(--warn); }
+  .stat-card.danger .value { color:var(--danger); }
+
+  /* ─── TABLE ─── */
+  .table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+  .table-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--border); }
+  .table-header h3 { font-size:15px; font-weight:700; }
+  table { width:100%; border-collapse:collapse; }
+  th { padding:12px 16px; text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--text3); border-bottom:1px solid var(--border); font-weight:600; }
+  td { padding:13px 16px; font-size:13px; border-bottom:1px solid rgba(30,45,69,0.5); }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:rgba(59,130,246,0.03); }
+  .badge { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+  .badge-paid { background:rgba(16,185,129,0.12); color:var(--success); border:1px solid rgba(16,185,129,0.25); }
+  .badge-pending { background:rgba(245,158,11,0.12); color:var(--warn); border:1px solid rgba(245,158,11,0.25); }
+  .badge-rejected { background:rgba(239,68,68,0.12); color:var(--danger); border:1px solid rgba(239,68,68,0.25); }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7);
+    backdrop-filter:blur(4px); z-index:1000; align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:var(--surface); border:1px solid var(--border); border-radius:20px;
+    padding:32px; width:100%; max-width:520px; max-height:90vh; overflow-y:auto;
+    box-shadow:0 24px 80px rgba(0,0,0,0.5);
+    animation:scaleIn 0.2s ease;
+  }
+  .modal h3 { font-size:20px; margin-bottom:8px; }
+  .modal .subtitle { color:var(--text2); font-size:13px; margin-bottom:24px; }
+  .modal-footer { display:flex; gap:10px; justify-content:flex-end; margin-top:24px; }
+
+  .file-upload-area {
+    border:2px dashed var(--border); border-radius:12px; padding:24px; text-align:center;
+    cursor:pointer; transition:border-color 0.2s, background 0.2s;
+  }
+  .file-upload-area:hover { border-color:var(--accent); background:rgba(59,130,246,0.04); }
+  .file-upload-area .icon { font-size:32px; margin-bottom:8px; }
+  .file-upload-area p { font-size:13px; color:var(--text2); }
+  .file-upload-area input { display:none; }
+  .file-preview { margin-top:12px; }
+  .file-preview img { max-width:100%; max-height:160px; border-radius:8px; object-fit:cover; border:1px solid var(--border); }
+
+  /* ─── CONFIG SCREEN ─── */
+  #configScreen {
+    align-items:center; justify-content:center; flex-direction:column; padding:20px;
+  }
+  .config-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:24px;
+    padding:40px; width:100%; max-width:560px; box-shadow:var(--glow);
+    animation:fadeUp 0.4s ease;
+  }
+  .config-card h2 { font-size:22px; margin-bottom:8px; }
+  .config-card .desc { color:var(--text2); font-size:14px; margin-bottom:28px; line-height:1.6; }
+  .step { display:flex; gap:14px; margin-bottom:16px; align-items:flex-start; }
+  .step-num { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; margin-top:1px; }
+  .step-content { font-size:13px; color:var(--text2); line-height:1.6; }
+  .step-content strong { color:var(--text); }
+  .step-content code { background:var(--surface2); padding:2px 6px; border-radius:4px; font-size:12px; color:var(--accent2); font-family:monospace; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes scaleIn { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+
+  .loading { display:flex; align-items:center; gap:8px; color:var(--text2); font-size:13px; padding:20px 0; }
+  .spinner { width:18px; height:18px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin 0.7s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  .empty-state { text-align:center; padding:48px 20px; color:var(--text2); }
+  .empty-state .emoji { font-size:40px; margin-bottom:12px; }
+  .empty-state p { font-size:14px; }
+
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media(max-width:640px) { .grid-2 { grid-template-columns:1fr; } .sidebar { display:none; } }
+
+  .action-row { display:flex; gap:6px; }
+  .img-thumb { width:40px; height:40px; border-radius:6px; object-fit:cover; border:1px solid var(--border); cursor:pointer; }
+
+  /* notification dot */
+  .notif { display:inline-flex; width:8px; height:8px; border-radius:50%; background:var(--danger); margin-left:6px; }
+
+  .payment-history-row { cursor:pointer; }
+  .payment-history-row:hover td { background:rgba(59,130,246,0.06) !important; }
+
+  /* Config saved indicator */
+  .config-saved { background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:12px 16px; font-size:13px; color:#6ee7b7; margin-top:16px; display:none; }
+
+  .search-bar { display:flex; align-items:center; gap:8px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:0 12px; width:220px; }
+  .search-bar input { background:none; border:none; color:var(--text); font-family:'DM Sans',sans-serif; font-size:13px; padding:9px 0; outline:none; flex:1; }
+
+  select option { color: #000; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     CONFIG SCREEN — shown when no API set
+══════════════════════════════════════════ -->
+<div class="screen active" id="configScreen">
+  <div class="config-card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+      <div class="logo-icon" style="width:48px;height:48px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(135deg,#3b82f6,#06b6d4);">🏘️</div>
+      <div>
+        <h2 style="font-size:20px;">Community Maintenance Portal</h2>
+        <p style="font-size:12px;color:var(--text2);">First-time Setup</p>
+      </div>
+    </div>
+    <p class="desc">Connect your Google Sheets database. Follow these steps to set up your free backend:</p>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>Create a Google Sheet</strong> — Open <a href="https://sheets.google.com" target="_blank" style="color:var(--accent2);">Google Sheets</a> and create a new spreadsheet. Name it <code>CommunityDB</code>.
+        Create 3 tabs: <code>Users</code>, <code>Payments</code>, <code>Config</code>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>Add Headers</strong><br>
+        <code>Users</code> tab: <code>id | name | email | password | plot | phase | role | createdAt</code><br>
+        <code>Payments</code> tab: <code>id | userId | name | plot | phase | amount | txnNo | screenshot | status | date | remarks</code>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>Create Apps Script API</strong> — In your Sheet, go to <code>Extensions → Apps Script</code>. Paste the Apps Script code below, then click <strong>Deploy → New Deployment → Web App</strong>. Set <em>Execute as: Me</em> and <em>Who has access: Anyone</em>. Copy the deployment URL.
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <strong>Paste your Web App URL below</strong> and click Save.
+      </div>
+    </div>
+
+    <div style="margin-top:20px;">
+      <div class="form-group">
+        <label>Google Apps Script Web App URL</label>
+        <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/YOUR_ID/exec">
+      </div>
+      <button class="btn btn-primary" onclick="saveConfig()">💾 Save & Launch App</button>
+      <div class="config-saved" id="configSaved">✅ Configuration saved! Loading app...</div>
+    </div>
+
+    <details style="margin-top:24px;">
+      <summary style="cursor:pointer;font-size:13px;color:var(--accent2);font-weight:600;">📋 Show Apps Script Code to Copy</summary>
+      <pre id="appsScriptCode" style="margin-top:12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:11px;color:var(--text2);overflow-x:auto;white-space:pre-wrap;line-height:1.6;"></pre>
+      <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="copyScript()">📋 Copy Script</button>
+    </details>
+
+    <div style="margin-top:20px;padding:12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:10px;">
+      <p style="font-size:12px;color:var(--warn);">⚡ <strong>Demo Mode:</strong> Don't have the backend ready? <button onclick="loadDemo()" style="background:none;border:none;color:var(--accent2);cursor:pointer;font-size:12px;text-decoration:underline;">Load Demo App</button> to explore all features with sample data.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════════ -->
+<div class="screen" id="loginScreen">
+  <div class="login-card">
+    <div class="logo-area">
+      <div class="logo-icon">🏘️</div>
+      <h1>Community Portal</h1>
+      <p>Maintenance Management System</p>
+    </div>
+    <div class="tab-switch">
+      <button class="active" onclick="switchTab('user')">👤 Resident</button>
+      <button onclick="switchTab('admin')">🛡️ Admin</button>
+    </div>
+    <div class="error-msg" id="loginError"></div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="loginEmail" placeholder="you@example.com" onkeypress="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeypress="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()" id="loginBtn">Sign In →</button>
+    <p style="text-align:center;font-size:12px;color:var(--text3);margin-top:16px;">
+      <button onclick="showConfig()" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px;">⚙️ Reconfigure Backend</button>
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAIN APP SCREEN
+══════════════════════════════════════════ -->
+<div class="screen" id="appScreen">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="icon">🏘️</div>
+      <h2>Community Portal</h2>
+    </div>
+    <div class="topbar-right">
+      <div class="user-badge">
+        <div class="avatar" id="topAvatar">U</div>
+        <div>
+          <div style="font-weight:500;font-size:13px;" id="topName">User</div>
+          <div style="font-size:11px;color:var(--text2);" id="topPlot"></div>
+        </div>
+        <span class="role-pill" id="topRole">User</span>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="logout()">↩ Logout</button>
+    </div>
+  </div>
+  <div class="app-body">
+    <div class="sidebar">
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+        <span class="icon">📊</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('payments')" id="nav-payments">
+        <span class="icon">💳</span> My Payments
+      </div>
+      <div class="nav-item" onclick="showPage('newPayment')" id="nav-newPayment">
+        <span class="icon">➕</span> New Payment
+      </div>
+      <!-- Admin only -->
+      <div class="nav-section" id="adminSection" style="display:none;">Admin</div>
+      <div class="nav-item" onclick="showPage('allPayments')" id="nav-allPayments" style="display:none;">
+        <span class="icon">📋</span> All Payments
+      </div>
+      <div class="nav-item" onclick="showPage('users')" id="nav-users" style="display:none;">
+        <span class="icon">👥</span> Manage Users
+      </div>
+    </div>
+
+    <div class="main-content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h2 id="dashGreeting">Good Morning 👋</h2>
+          <p id="dashSub">Here's your maintenance overview</p>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="table-wrap">
+          <div class="table-header">
+            <h3>Recent Payments</h3>
+          </div>
+          <table>
+            <thead><tr><th>Date</th><th>Plot</th><th>Phase</th><th>Amount</th><th>Txn No.</th><th>Status</th></tr></thead>
+            <tbody id="recentPayTable"><tr><td colspan="6"><div class="loading"><div class="spinner"></div> Loading...</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── MY PAYMENTS ── -->
+      <div class="page" id="page-payments">
+        <div class="page-header">
+          <h2>My Payment History</h2>
+          <p>All your maintenance payments</p>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header">
+            <h3>Payments</h3>
+            <div class="search-bar">
+              <span>🔍</span>
+              <input type="text" placeholder="Search..." oninput="filterPayments(this.value)">
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Date</th><th>Name</th><th>Plot</th><th>Phase</th><th>Amount (₹)</th><th>Txn No.</th><th>Receipt</th><th>Status</th></tr></thead>
+            <tbody id="myPayTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── NEW PAYMENT ── -->
+      <div class="page" id="page-newPayment">
+        <div class="page-header">
+          <h2>Submit New Payment</h2>
+          <p>Record your maintenance payment</p>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px;max-width:580px;">
+          <div class="error-msg" id="paymentError"></div>
+          <div class="success-msg" id="paymentSuccess"></div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="payName" placeholder="John Doe">
+            </div>
+            <div class="form-group">
+              <label>Plot Number</label>
+              <input type="text" id="payPlot" placeholder="e.g. A-101">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Phase</label>
+              <select id="payPhase">
+                <option value="">Select Phase</option>
+                <option>Phase 1</option>
+                <option>Phase 2</option>
+                <option>Phase 3</option>
+                <option>Phase 4</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Amount (₹)</label>
+              <input type="number" id="payAmount" placeholder="e.g. 2500">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Transaction Number / UTR</label>
+            <input type="text" id="payTxn" placeholder="e.g. UPI123456789">
+          </div>
+          <div class="form-group">
+            <label>Payment Screenshot</label>
+            <div class="file-upload-area" onclick="document.getElementById('payFile').click()">
+              <div class="icon">📎</div>
+              <p>Click to upload payment screenshot</p>
+              <p style="font-size:11px;margin-top:4px;">PNG, JPG up to 2MB</p>
+              <input type="file" id="payFile" accept="image/*" onchange="previewFile(this)">
+            </div>
+            <div class="file-preview" id="filePreview"></div>
+          </div>
+          <div class="form-group">
+            <label>Remarks (Optional)</label>
+            <textarea id="payRemarks" rows="2" placeholder="Any additional notes..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="submitPayment()" id="submitPayBtn">Submit Payment →</button>
+        </div>
+      </div>
+
+      <!-- ── ALL PAYMENTS (ADMIN) ── -->
+      <div class="page" id="page-allPayments">
+        <div class="page-header">
+          <h2>All Payments</h2>
+          <p>Review and manage all resident payments</p>
+        </div>
+        <div class="stats-grid" id="adminStatsGrid"></div>
+        <div class="table-wrap">
+          <div class="table-header">
+            <h3>Payment Records</h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select id="statusFilter" onchange="filterAllPayments()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text);font-size:13px;outline:none;">
+                <option value="">All Status</option>
+                <option>Pending</option>
+                <option>Approved</option>
+                <option>Rejected</option>
+              </select>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Date</th><th>Resident</th><th>Plot</th><th>Phase</th><th>Amount (₹)</th><th>Txn No.</th><th>Receipt</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="allPayTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── USERS (ADMIN) ── -->
+      <div class="page" id="page-users">
+        <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;">
+          <div>
+            <h2>Manage Residents</h2>
+            <p>Add, edit or remove resident accounts</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openAddUser()">+ Add Resident</button>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header">
+            <h3>Residents (<span id="userCount">0</span>)</h3>
+            <div class="search-bar">
+              <span>🔍</span>
+              <input type="text" placeholder="Search residents..." oninput="filterUsers(this.value)">
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Plot</th><th>Phase</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody id="usersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /main-content -->
+  </div><!-- /app-body -->
+</div><!-- /appScreen -->
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- Add User Modal -->
+<div class="modal-overlay" id="addUserModal">
+  <div class="modal">
+    <h3 id="userModalTitle">Add New Resident</h3>
+    <p class="subtitle">Create a resident account</p>
+    <div class="error-msg" id="userError"></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Full Name</label><input type="text" id="uName" placeholder="John Doe"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="uEmail" placeholder="john@example.com"></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Plot Number</label><input type="text" id="uPlot" placeholder="A-101"></div>
+      <div class="form-group"><label>Phase</label>
+        <select id="uPhase">
+          <option value="">Select</option>
+          <option>Phase 1</option><option>Phase 2</option><option>Phase 3</option><option>Phase 4</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Password</label><input type="password" id="uPass" placeholder="Set password"></div>
+      <div class="form-group"><label>Role</label>
+        <select id="uRole">
+          <option value="user">Resident</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addUserModal')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveUser()" id="saveUserBtn">Save Resident</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image Preview Modal -->
+<div class="modal-overlay" id="imgModal" onclick="closeModal('imgModal')">
+  <div style="max-width:600px;width:100%;">
+    <img id="imgModalSrc" style="width:100%;border-radius:16px;border:1px solid var(--border);" src="">
+    <p style="text-align:center;color:var(--text2);font-size:12px;margin-top:8px;">Click anywhere to close</p>
+  </div>
+</div>
+
+<!-- Payment Detail Modal -->
+<div class="modal-overlay" id="payDetailModal">
+  <div class="modal">
+    <h3>Payment Details</h3>
+    <p class="subtitle" id="payDetailId"></p>
+    <div id="payDetailContent"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('payDetailModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  APPS SCRIPT CODE (shown to user for setup)
+// ══════════════════════════════════════════════
+const APPS_SCRIPT_CODE = `
+function doGet(e) {
+  return handleRequest(e);
+}
+function doPost(e) {
+  return handleRequest(e);
+}
+function handleRequest(e) {
+  const params = e.parameter || {};
+  const body = e.postData ? JSON.parse(e.postData.contents || '{}') : {};
+  const action = params.action || body.action;
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let result = {};
+  try {
+    switch(action) {
+      case 'login': result = login(ss, body); break;
+      case 'getPayments': result = getPayments(ss, params); break;
+      case 'addPayment': result = addPayment(ss, body); break;
+      case 'updatePayment': result = updatePayment(ss, body); break;
+      case 'getUsers': result = getUsers(ss); break;
+      case 'addUser': result = addUser(ss, body); break;
+      case 'deleteUser': result = deleteUser(ss, body); break;
+      case 'getStats': result = getStats(ss, params); break;
+      default: result = { error: 'Unknown action' };
+    }
+  } catch(err) {
+    result = { error: err.toString() };
+  }
+  return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+}
+function login(ss, body) {
+  const sheet = ss.getSheetByName('Users');
+  const data = sheet.getDataRange().getValues();
+  for (let i=1; i<data.length; i++) {
+    if (data[i][2] === body.email && data[i][3] === body.password) {
+      return { success:true, user:{ id:data[i][0], name:data[i][1], email:data[i][2], plot:data[i][4], phase:data[i][5], role:data[i][6] } };
+    }
+  }
+  return { success:false, error:'Invalid credentials' };
+}
+function getPayments(ss, params) {
+  const sheet = ss.getSheetByName('Payments');
+  const data = sheet.getDataRange().getValues();
+  const rows = [];
+  for (let i=1; i<data.length; i++) {
+    if (!params.userId || data[i][1] === params.userId) {
+      rows.push({ id:data[i][0], userId:data[i][1], name:data[i][2], plot:data[i][3], phase:data[i][4], amount:data[i][5], txnNo:data[i][6], screenshot:data[i][7], status:data[i][8], date:data[i][9], remarks:data[i][10] });
+    }
+  }
+  return { payments: rows };
+}
+function addPayment(ss, body) {
+  const sheet = ss.getSheetByName('Payments');
+  const id = 'PAY' + Date.now();
+  sheet.appendRow([id, body.userId, body.name, body.plot, body.phase, body.amount, body.txnNo, body.screenshot||'', 'Pending', new Date().toISOString(), body.remarks||'']);
+  return { success:true, id };
+}
+function updatePayment(ss, body) {
+  const sheet = ss.getSheetByName('Payments');
+  const data = sheet.getDataRange().getValues();
+  for (let i=1; i<data.length; i++) {
+    if (data[i][0] === body.id) {
+      sheet.getRange(i+1, 9).setValue(body.status);
+      if (body.remarks) sheet.getRange(i+1, 11).setValue(body.remarks);
+      return { success:true };
+    }
+  }
+  return { error:'Not found' };
+}
+function getUsers(ss) {
+  const sheet = ss.getSheetByName('Users');
+  const data = sheet.getDataRange().getValues();
+  const users = [];
+  for (let i=1; i<data.length; i++) {
+    if (data[i][0]) users.push({ id:data[i][0], name:data[i][1], email:data[i][2], plot:data[i][4], phase:data[i][5], role:data[i][6], createdAt:data[i][7] });
+  }
+  return { users };
+}
+function addUser(ss, body) {
+  const sheet = ss.getSheetByName('Users');
+  const id = 'USR' + Date.now();
+  sheet.appendRow([id, body.name, body.email, body.password, body.plot, body.phase, body.role||'user', new Date().toISOString()]);
+  return { success:true, id };
+}
+function deleteUser(ss, body) {
+  const sheet = ss.getSheetByName('Users');
+  const data = sheet.getDataRange().getValues();
+  for (let i=1; i<data.length; i++) {
+    if (data[i][0] === body.id) { sheet.deleteRow(i+1); return { success:true }; }
+  }
+  return { error:'Not found' };
+}
+function getStats(ss, params) {
+  const pSheet = ss.getSheetByName('Payments');
+  const pData = pSheet.getDataRange().getValues();
+  let total=0, approved=0, pending=0, totalAmt=0, approvedAmt=0;
+  for (let i=1; i<pData.length; i++) {
+    if (!params.userId || pData[i][1]===params.userId) {
+      total++;
+      const amt = parseFloat(pData[i][5])||0;
+      totalAmt += amt;
+      if (pData[i][8]==='Approved') { approved++; approvedAmt+=amt; }
+      if (pData[i][8]==='Pending') pending++;
+    }
+  }
+  return { total, approved, pending, totalAmt, approvedAmt };
+}
+`;
+
+document.getElementById('appsScriptCode').textContent = APPS_SCRIPT_CODE;
+
+function copyScript() {
+  navigator.clipboard.writeText(APPS_SCRIPT_CODE);
+  alert('Apps Script code copied! Paste it in Google Apps Script editor.');
+}
+
+// ══════════════════════════════════════════════
+//  APP STATE
+// ══════════════════════════════════════════════
+let API_URL = localStorage.getItem('cmp_api_url') || '';
+let currentUser = null;
+let allPaymentsCache = [];
+let allUsersCache = [];
+let isDemo = false;
+
+// DEMO DATA
+const DEMO_USERS = [
+  { id:'USR1', name:'Admin User', email:'admin@demo.com', password:'admin123', plot:'ADMIN', phase:'Phase 1', role:'admin', createdAt:'2024-01-01' },
+  { id:'USR2', name:'Rahul Sharma', email:'rahul@demo.com', password:'pass123', plot:'A-101', phase:'Phase 1', role:'user', createdAt:'2024-01-15' },
+  { id:'USR3', name:'Priya Patel', email:'priya@demo.com', password:'pass123', plot:'B-205', phase:'Phase 2', role:'user', createdAt:'2024-02-01' },
+];
+const DEMO_PAYMENTS = [
+  { id:'PAY1', userId:'USR2', name:'Rahul Sharma', plot:'A-101', phase:'Phase 1', amount:2500, txnNo:'UPI123456', screenshot:'', status:'Approved', date:'2024-12-01', remarks:'Dec maintenance' },
+  { id:'PAY2', userId:'USR2', name:'Rahul Sharma', plot:'A-101', phase:'Phase 1', amount:2500, txnNo:'UPI789012', screenshot:'', status:'Approved', date:'2025-01-05', remarks:'Jan maintenance' },
+  { id:'PAY3', userId:'USR2', name:'Rahul Sharma', plot:'A-101', phase:'Phase 1', amount:2500, txnNo:'UPI345678', screenshot:'', status:'Pending', date:'2025-02-03', remarks:'Feb maintenance' },
+  { id:'PAY4', userId:'USR3', name:'Priya Patel', plot:'B-205', phase:'Phase 2', amount:3000, txnNo:'UPI901234', screenshot:'', status:'Approved', date:'2024-12-10', remarks:'Dec maintenance' },
+  { id:'PAY5', userId:'USR3', name:'Priya Patel', plot:'B-205', phase:'Phase 2', amount:3000, txnNo:'UPI567890', screenshot:'', status:'Pending', date:'2025-02-15', remarks:'Feb maintenance' },
+];
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+window.onload = () => {
+  if (API_URL) {
+    showScreen('loginScreen');
+  }
+};
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showConfig() { showScreen('configScreen'); }
+
+function saveConfig() {
+  const url = document.getElementById('apiUrlInput').value.trim();
+  if (!url || !url.startsWith('https://')) {
+    alert('Please enter a valid HTTPS URL');
+    return;
+  }
+  API_URL = url;
+  localStorage.setItem('cmp_api_url', url);
+  document.getElementById('configSaved').style.display = 'block';
+  setTimeout(() => showScreen('loginScreen'), 1200);
+}
+
+function loadDemo() {
+  isDemo = true;
+  API_URL = 'demo';
+  showScreen('loginScreen');
+}
+
+// ══════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════
+let loginMode = 'user';
+function switchTab(mode) {
+  loginMode = mode;
+  document.querySelectorAll('.tab-switch button').forEach((b,i) => {
+    b.classList.toggle('active', (mode==='user' && i===0) || (mode==='admin' && i===1));
+  });
+}
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginError');
+  const btn = document.getElementById('loginBtn');
+  if (!email || !pass) { showError(errEl, 'Please enter email and password'); return; }
+
+  btn.textContent = 'Signing in...'; btn.disabled = true;
+
+  try {
+    let user = null;
+    if (isDemo) {
+      const found = DEMO_USERS.find(u => u.email===email && u.password===pass);
+      if (found) {
+        if (loginMode==='admin' && found.role!=='admin') throw new Error('Not an admin account');
+        if (loginMode==='user' && found.role==='admin') throw new Error('Use Admin tab for admin login');
+        user = found;
+      } else { throw new Error('Invalid credentials'); }
+    } else {
+      const res = await apiCall({ action:'login', email, password:pass });
+      if (!res.success) throw new Error(res.error || 'Invalid credentials');
+      if (loginMode==='admin' && res.user.role!=='admin') throw new Error('Not an admin account');
+      if (loginMode==='user' && res.user.role==='admin') throw new Error('Use Admin tab');
+      user = res.user;
+    }
+    currentUser = user;
+    launchApp();
+  } catch(e) {
+    showError(errEl, e.message);
+  }
+  btn.textContent = 'Sign In →'; btn.disabled = false;
+}
+
+function logout() {
+  currentUser = null;
+  showScreen('loginScreen');
+  document.getElementById('loginEmail').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+function launchApp() {
+  // Setup topbar
+  document.getElementById('topAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+  document.getElementById('topName').textContent = currentUser.name;
+  document.getElementById('topPlot').textContent = currentUser.plot ? `Plot ${currentUser.plot}` : '';
+  const rp = document.getElementById('topRole');
+  rp.textContent = currentUser.role === 'admin' ? 'Admin' : 'Resident';
+  rp.className = 'role-pill ' + (currentUser.role==='admin' ? 'role-admin' : 'role-user');
+
+  // Show admin nav items
+  const isAdmin = currentUser.role === 'admin';
+  document.getElementById('adminSection').style.display = isAdmin ? 'block' : 'none';
+  document.getElementById('nav-allPayments').style.display = isAdmin ? 'flex' : 'none';
+  document.getElementById('nav-users').style.display = isAdmin ? 'flex' : 'none';
+
+  showScreen('appScreen');
+  showPage('dashboard');
+}
+
+// ══════════════════════════════════════════════
+//  NAV
+// ══════════════════════════════════════════════
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const navEl = document.getElementById('nav-' + page);
+  if (navEl) navEl.classList.add('active');
+
+  if (page === 'dashboard') loadDashboard();
+  else if (page === 'payments') loadMyPayments();
+  else if (page === 'newPayment') prefillPaymentForm();
+  else if (page === 'allPayments') loadAllPayments();
+  else if (page === 'users') loadUsers();
+}
+
+// ══════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════
+async function loadDashboard() {
+  const h = new Date().getHours();
+  document.getElementById('dashGreeting').textContent =
+    (h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening') + ', ' + currentUser.name.split(' ')[0] + ' 👋';
+  document.getElementById('dashSub').textContent = `Plot ${currentUser.plot || 'N/A'} • ${currentUser.phase || ''}`;
+
+  try {
+    const payments = await getPayments();
+    const myPays = currentUser.role === 'admin' ? payments : payments.filter(p => p.userId === currentUser.id);
+    const approved = myPays.filter(p => p.status==='Approved');
+    const pending = myPays.filter(p => p.status==='Pending');
+    const totalPaid = approved.reduce((s,p) => s + parseFloat(p.amount||0), 0);
+
+    const statsData = currentUser.role === 'admin' ? [
+      { label:'Total Payments', value: payments.length, sub:'All residents', cls:'accent' },
+      { label:'Total Collected (₹)', value: payments.filter(p=>p.status==='Approved').reduce((s,p)=>s+parseFloat(p.amount||0),0).toLocaleString('en-IN'), sub:'Approved payments', cls:'success' },
+      { label:'Pending Approvals', value: payments.filter(p=>p.status==='Pending').length, sub:'Awaiting review', cls:'warn' },
+      { label:'Active Residents', value: allUsersCache.length || '—', sub:'Registered users', cls:'accent' },
+    ] : [
+      { label:'Total Paid (₹)', value: totalPaid.toLocaleString('en-IN'), sub:'All approved payments', cls:'success' },
+      { label:'Payments Made', value: myPays.length, sub:'All submissions', cls:'accent' },
+      { label:'Pending', value: pending.length, sub:'Awaiting approval', cls:'warn' },
+      { label:'Approved', value: approved.length, sub:'Confirmed payments', cls:'success' },
+    ];
+
+    document.getElementById('statsGrid').innerHTML = statsData.map(s => `
+      <div class="stat-card ${s.cls}">
+        <div class="label">${s.label}</div>
+        <div class="value">${s.value}</div>
+        <div class="sub">${s.sub}</div>
+      </div>`).join('');
+
+    const recent = myPays.slice(-5).reverse();
+    document.getElementById('recentPayTable').innerHTML = recent.length ? recent.map(p => `
+      <tr>
+        <td>${fmtDate(p.date)}</td>
+        <td><strong>${p.plot}</strong></td>
+        <td>${p.phase}</td>
+        <td>₹${parseFloat(p.amount||0).toLocaleString('en-IN')}</td>
+        <td><code style="font-size:12px;color:var(--accent2)">${p.txnNo}</code></td>
+        <td>${statusBadge(p.status)}</td>
+      </tr>`).join('') :
+      '<tr><td colspan="6"><div class="empty-state"><div class="emoji">💳</div><p>No payments yet</p></div></td></tr>';
+  } catch(e) {
+    document.getElementById('statsGrid').innerHTML = `<div class="stat-card"><div class="label">Error</div><div class="value" style="font-size:16px;color:var(--danger)">${e.message}</div></div>`;
+  }
+}
+
+// ══════════════════════════════════════════════
+//  MY PAYMENTS
+// ══════════════════════════════════════════════
+let myPayCache = [];
+async function loadMyPayments() {
+  document.getElementById('myPayTable').innerHTML = '<tr><td colspan="8"><div class="loading"><div class="spinner"></div> Loading...</div></td></tr>';
+  try {
+    const payments = await getPayments();
+    myPayCache = currentUser.role === 'admin' ? payments : payments.filter(p => p.userId === currentUser.id);
+    myPayCache.sort((a,b) => new Date(b.date) - new Date(a.date));
+    renderMyPayments(myPayCache);
+  } catch(e) {
+    document.getElementById('myPayTable').innerHTML = `<tr><td colspan="8" style="color:var(--danger)">${e.message}</td></tr>`;
+  }
+}
+
+function renderMyPayments(data) {
+  document.getElementById('myPayTable').innerHTML = data.length ? data.map(p => `
+    <tr>
+      <td>${fmtDate(p.date)}</td>
+      <td>${p.name}</td>
+      <td><strong>${p.plot}</strong></td>
+      <td>${p.phase}</td>
+      <td>₹${parseFloat(p.amount||0).toLocaleString('en-IN')}</td>
+      <td><code style="font-size:12px;color:var(--accent2)">${p.txnNo}</code></td>
+      <td>${p.screenshot ? `<img class="img-thumb" src="${p.screenshot}" onclick="openImg('${p.screenshot}')" title="View receipt">` : '<span style="color:var(--text3);font-size:12px;">—</span>'}</td>
+      <td>${statusBadge(p.status)}</td>
+    </tr>`).join('') :
+    '<tr><td colspan="8"><div class="empty-state"><div class="emoji">💳</div><p>No payments found</p></div></td></tr>';
+}
+
+function filterPayments(q) {
+  const f = myPayCache.filter(p =>
+    p.name.toLowerCase().includes(q.toLowerCase()) ||
+    p.plot.toLowerCase().includes(q.toLowerCase()) ||
+    p.txnNo.toLowerCase().includes(q.toLowerCase())
+  );
+  renderMyPayments(f);
+}
+
+// ══════════════════════════════════════════════
+//  NEW PAYMENT
+// ══════════════════════════════════════════════
+function prefillPaymentForm() {
+  document.getElementById('payName').value = currentUser.name || '';
+  document.getElementById('payPlot').value = currentUser.plot || '';
+  const phaseSelect = document.getElementById('payPhase');
+  if (currentUser.phase) {
+    for (let i=0; i<phaseSelect.options.length; i++) {
+      if (phaseSelect.options[i].text === currentUser.phase) phaseSelect.selectedIndex = i;
+    }
+  }
+}
+
+let payFileBase64 = '';
+function previewFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 2*1024*1024) { alert('File too large. Max 2MB'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    payFileBase64 = e.target.result;
+    document.getElementById('filePreview').innerHTML = `<img src="${payFileBase64}">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function submitPayment() {
+  const name = document.getElementById('payName').value.trim();
+  const plot = document.getElementById('payPlot').value.trim();
+  const phase = document.getElementById('payPhase').value;
+  const amount = document.getElementById('payAmount').value;
+  const txnNo = document.getElementById('payTxn').value.trim();
+  const remarks = document.getElementById('payRemarks').value.trim();
+  const errEl = document.getElementById('paymentError');
+  const sucEl = document.getElementById('paymentSuccess');
+  errEl.style.display = 'none'; sucEl.style.display = 'none';
+
+  if (!name || !plot || !phase || !amount || !txnNo) { showError(errEl, 'Please fill all required fields'); return; }
+
+  const btn = document.getElementById('submitPayBtn');
+  btn.textContent = 'Submitting...'; btn.disabled = true;
+
+  try {
+    const payload = { action:'addPayment', userId:currentUser.id, name, plot, phase, amount:parseFloat(amount), txnNo, screenshot:payFileBase64, remarks };
+
+    if (isDemo) {
+      DEMO_PAYMENTS.push({ id:'PAY'+Date.now(), userId:currentUser.id, name, plot, phase, amount:parseFloat(amount), txnNo, screenshot:payFileBase64, status:'Pending', date:new Date().toISOString(), remarks });
+    } else {
+      await apiCall(payload);
+    }
+
+    sucEl.textContent = '✅ Payment submitted successfully! Awaiting admin approval.';
+    sucEl.style.display = 'block';
+    document.getElementById('payAmount').value = '';
+    document.getElementById('payTxn').value = '';
+    document.getElementById('payRemarks').value = '';
+    document.getElementById('payFile').value = '';
+    document.getElementById('filePreview').innerHTML = '';
+    payFileBase64 = '';
+  } catch(e) { showError(errEl, e.message); }
+  btn.textContent = 'Submit Payment →'; btn.disabled = false;
+}
+
+// ══════════════════════════════════════════════
+//  ALL PAYMENTS (ADMIN)
+// ══════════════════════════════════════════════
+async function loadAllPayments() {
+  document.getElementById('allPayTable').innerHTML = '<tr><td colspan="9"><div class="loading"><div class="spinner"></div> Loading...</div></td></tr>';
+  try {
+    const payments = await getPayments();
+    allPaymentsCache = payments.sort((a,b) => new Date(b.date)-new Date(a.date));
+    const approved = allPaymentsCache.filter(p=>p.status==='Approved');
+    const pending = allPaymentsCache.filter(p=>p.status==='Pending');
+    document.getElementById('adminStatsGrid').innerHTML = `
+      <div class="stat-card success"><div class="label">Total Collected</div><div class="value">₹${approved.reduce((s,p)=>s+parseFloat(p.amount||0),0).toLocaleString('en-IN')}</div><div class="sub">${approved.length} approved</div></div>
+      <div class="stat-card warn"><div class="label">Pending</div><div class="value">${pending.length}</div><div class="sub">Awaiting review</div></div>
+      <div class="stat-card accent"><div class="label">Total Submissions</div><div class="value">${allPaymentsCache.length}</div><div class="sub">All time</div></div>`;
+    renderAllPayments(allPaymentsCache);
+  } catch(e) {
+    document.getElementById('allPayTable').innerHTML = `<tr><td colspan="9" style="color:var(--danger)">Error: ${e.message}</td></tr>`;
+  }
+}
+
+function renderAllPayments(data) {
+  document.getElementById('allPayTable').innerHTML = data.length ? data.map(p => `
+    <tr>
+      <td>${fmtDate(p.date)}</td>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.plot}</td>
+      <td>${p.phase}</td>
+      <td>₹${parseFloat(p.amount||0).toLocaleString('en-IN')}</td>
+      <td><code style="font-size:12px;color:var(--accent2)">${p.txnNo}</code></td>
+      <td>${p.screenshot ? `<img class="img-thumb" src="${p.screenshot}" onclick="openImg('${p.screenshot}')" title="View receipt">` : '—'}</td>
+      <td>${statusBadge(p.status)}</td>
+      <td>
+        <div class="action-row">
+          ${p.status==='Pending' ? `<button class="btn btn-success btn-sm" onclick="updateStatus('${p.id}','Approved')">✓</button><button class="btn btn-danger btn-sm" onclick="updateStatus('${p.id}','Rejected')">✗</button>` : `<button class="btn btn-outline btn-sm" onclick="updateStatus('${p.id}','Pending')">↩</button>`}
+        </div>
+      </td>
+    </tr>`).join('') :
+    '<tr><td colspan="9"><div class="empty-state"><div class="emoji">📋</div><p>No payments found</p></div></td></tr>';
+}
+
+function filterAllPayments() {
+  const status = document.getElementById('statusFilter').value;
+  const f = status ? allPaymentsCache.filter(p => p.status===status) : allPaymentsCache;
+  renderAllPayments(f);
+}
+
+async function updateStatus(payId, status) {
+  try {
+    if (isDemo) {
+      const p = DEMO_PAYMENTS.find(x => x.id===payId);
+      if (p) p.status = status;
+    } else {
+      await apiCall({ action:'updatePayment', id:payId, status });
+    }
+    loadAllPayments();
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
+// ══════════════════════════════════════════════
+//  USERS (ADMIN)
+// ══════════════════════════════════════════════
+async function loadUsers() {
+  document.getElementById('usersTable').innerHTML = '<tr><td colspan="7"><div class="loading"><div class="spinner"></div> Loading...</div></td></tr>';
+  try {
+    const res = isDemo ? { users: DEMO_USERS } : await apiCall({ action:'getUsers' }, 'GET');
+    allUsersCache = (res.users || []).filter(u => u.role !== 'admin');
+    document.getElementById('userCount').textContent = allUsersCache.length;
+    renderUsers(allUsersCache);
+  } catch(e) {
+    document.getElementById('usersTable').innerHTML = `<tr><td colspan="7" style="color:var(--danger)">Error: ${e.message}</td></tr>`;
+  }
+}
+
+function renderUsers(data) {
+  document.getElementById('usersTable').innerHTML = data.length ? data.map(u => `
+    <tr>
+      <td><strong>${u.name}</strong></td>
+      <td>${u.email}</td>
+      <td>${u.plot || '—'}</td>
+      <td>${u.phase || '—'}</td>
+      <td><span class="role-pill ${u.role==='admin'?'role-admin':'role-user'}">${u.role==='admin'?'Admin':'Resident'}</span></td>
+      <td>${fmtDate(u.createdAt)}</td>
+      <td>
+        <div class="action-row">
+          <button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}','${u.name}')">🗑 Remove</button>
+        </div>
+      </td>
+    </tr>`).join('') :
+    '<tr><td colspan="7"><div class="empty-state"><div class="emoji">👥</div><p>No residents yet. Add one!</p></div></td></tr>';
+}
+
+function filterUsers(q) {
+  const f = allUsersCache.filter(u =>
+    u.name.toLowerCase().includes(q.toLowerCase()) ||
+    u.email.toLowerCase().includes(q.toLowerCase()) ||
+    (u.plot||'').toLowerCase().includes(q.toLowerCase())
+  );
+  renderUsers(f);
+}
+
+let editingUserId = null;
+function openAddUser() {
+  editingUserId = null;
+  document.getElementById('userModalTitle').textContent = 'Add New Resident';
+  ['uName','uEmail','uPlot','uPass'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('uPhase').selectedIndex = 0;
+  document.getElementById('uRole').value = 'user';
+  document.getElementById('userError').style.display = 'none';
+  openModal('addUserModal');
+}
+
+async function saveUser() {
+  const name = document.getElementById('uName').value.trim();
+  const email = document.getElementById('uEmail').value.trim();
+  const plot = document.getElementById('uPlot').value.trim();
+  const phase = document.getElementById('uPhase').value;
+  const pass = document.getElementById('uPass').value;
+  const role = document.getElementById('uRole').value;
+  const errEl = document.getElementById('userError');
+  if (!name || !email || !pass) { showError(errEl, 'Name, email and password are required'); return; }
+
+  const btn = document.getElementById('saveUserBtn');
+  btn.textContent = 'Saving...'; btn.disabled = true;
+  try {
+    if (isDemo) {
+      DEMO_USERS.push({ id:'USR'+Date.now(), name, email, password:pass, plot, phase, role, createdAt:new Date().toISOString() });
+    } else {
+      await apiCall({ action:'addUser', name, email, password:pass, plot, phase, role });
+    }
+    closeModal('addUserModal');
+    loadUsers();
+  } catch(e) { showError(errEl, e.message); }
+  btn.textContent = 'Save Resident'; btn.disabled = false;
+}
+
+async function deleteUser(id, name) {
+  if (!confirm(`Remove ${name}? This cannot be undone.`)) return;
+  try {
+    if (isDemo) {
+      const i = DEMO_USERS.findIndex(u => u.id===id);
+      if (i > -1) DEMO_USERS.splice(i, 1);
+    } else {
+      await apiCall({ action:'deleteUser', id });
+    }
+    loadUsers();
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
+// ══════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════
+async function getPayments() {
+  if (isDemo) return [...DEMO_PAYMENTS];
+  const uid = currentUser.role === 'admin' ? '' : currentUser.id;
+  const res = await apiCall({ action:'getPayments', userId: uid }, 'GET', uid ? `?action=getPayments&userId=${uid}` : '?action=getPayments');
+  return res.payments || [];
+}
+
+async function apiCall(body, method='POST', qs='') {
+  const url = method === 'GET' ? API_URL + qs : API_URL;
+  const opts = method === 'GET' ? { method:'GET' } : {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify(body)
+  };
+  const res = await fetch(url, opts);
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+
+function showError(el, msg) { el.textContent = msg; el.style.display = 'block'; }
+function fmtDate(d) { if (!d) return '—'; try { return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); } catch { return d; } }
+function statusBadge(s) {
+  const cls = s==='Approved'?'badge-paid':s==='Pending'?'badge-pending':'badge-rejected';
+  const ic = s==='Approved'?'✓':s==='Pending'?'⏳':'✗';
+  return `<span class="badge ${cls}">${ic} ${s}</span>`;
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openImg(src) { document.getElementById('imgModalSrc').src = src; openModal('imgModal'); }
+</script>
+</body>
+</html>
+```
